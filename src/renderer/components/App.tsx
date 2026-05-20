@@ -13,18 +13,36 @@
  * ================================================
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Dashboard } from './Dashboard';
+import { TaskHistoryPanel } from './TaskHistoryPanel';
+import { useAgentStore } from '../store/agentStore';
 
 /**
  * 主应用组件
  *
  * MVP 版本基础界面：
+ * - Dashboard 展示 5 Agent 能力
  * - 任务输入框
  * - 结果显示区
  * - 审批弹窗
  */
 export const App: React.FC = () => {
   const [input, setInput] = useState('');
+  const [showDashboard, setShowDashboard] = useState(true);
+  const { setLeads, setCampaigns, addTaskHistory } = useAgentStore();
+
+  // 监听 Dashboard 快捷操作
+  useEffect(() => {
+    const handleSetInput = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) {
+        setInput(detail);
+      }
+    };
+    window.addEventListener('setAgentInput', handleSetInput as EventListener);
+    return () => window.removeEventListener('setAgentInput', handleSetInput as EventListener);
+  }, []);
   const [result, setResult] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [approvalRequest, setApprovalRequest] = useState<{
@@ -45,6 +63,7 @@ export const App: React.FC = () => {
 
       if (response.success) {
         setResult(JSON.stringify(response.data, null, 2));
+        addTaskHistory(input, JSON.stringify(response.data, null, 2));
 
         // 检查是否需要审批
         if (response.data.results?.[0]?.requiresApproval) {
@@ -52,9 +71,11 @@ export const App: React.FC = () => {
         }
       } else {
         setResult(`错误：${response.error}`);
+        addTaskHistory(input, `错误：${response.error}`);
       }
     } catch (err) {
       setResult(`异常：${err}`);
+      addTaskHistory(input, `异常：${err}`);
     } finally {
       setLoading(false);
     }
@@ -75,37 +96,60 @@ export const App: React.FC = () => {
   return (
     <div style={styles.container}>
       <header style={styles.header}>
-        <h1 style={styles.title}>BoostClaw AI Agent</h1>
-        <p style={styles.subtitle}>营销增长 AI 助手</p>
+        <div style={styles.headerContent}>
+          <div>
+            <h1 style={styles.title}>BoostClaw AI Agent</h1>
+            <p style={styles.subtitle}>营销增长 AI 助手 - 5 Agent 矩阵</p>
+          </div>
+          <button
+            onClick={() => setShowDashboard(!showDashboard)}
+            style={styles.toggleButton}
+          >
+            {showDashboard ? '📊 仪表盘' : '💬 对话模式'}
+          </button>
+        </div>
       </header>
 
-      <main style={styles.main}>
-        <form onSubmit={handleSubmit} style={styles.form}>
-          <textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="请输入任务，例如：生成一篇微信文案，关于新品上市推广"
-            style={styles.textarea}
-            rows={4}
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              ...styles.button,
-              ...(loading ? styles.buttonDisabled : {}),
-            }}
-          >
-            {loading ? '执行中...' : '执行任务'}
-          </button>
-        </form>
+      {showDashboard && <Dashboard />}
 
-        {result && (
-          <div style={styles.result}>
-            <h3>执行结果</h3>
-            <pre style={styles.pre}>{result}</pre>
+      <main style={styles.main}>
+        <div style={styles.mainGrid}>
+          {/* 左侧：任务输入 + 结果 */}
+          <div style={styles.leftPanel}>
+            <form onSubmit={handleSubmit} style={styles.form}>
+              <textarea
+                id="agent-input"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="请输入任务，例如：生成一篇微信文案，关于新品上市推广"
+                style={styles.textarea}
+                rows={4}
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                style={{
+                  ...styles.button,
+                  ...(loading ? styles.buttonDisabled : {}),
+                }}
+              >
+                {loading ? '执行中...' : '执行任务'}
+              </button>
+            </form>
+
+            {result && (
+              <div style={styles.result}>
+                <h3>执行结果</h3>
+                <pre style={styles.pre}>{result}</pre>
+              </div>
+            )}
           </div>
-        )}
+
+          {/* 右侧：任务历史 */}
+          <div style={styles.rightPanel}>
+            <TaskHistoryPanel />
+          </div>
+        </div>
       </main>
 
       {/* 审批弹窗 */}
@@ -147,8 +191,12 @@ const styles: Record<string, React.CSSProperties> = {
   header: {
     backgroundColor: '#1976D2',
     color: 'white',
-    padding: '20px',
-    textAlign: 'center',
+    padding: '16px 24px',
+  },
+  headerContent: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   title: {
     margin: 0,
@@ -158,10 +206,35 @@ const styles: Record<string, React.CSSProperties> = {
     margin: '8px 0 0',
     opacity: 0.8,
   },
+  toggleButton: {
+    padding: '10px 20px',
+    fontSize: '14px',
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    color: 'white',
+    border: '1px solid rgba(255,255,255,0.3)',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    transition: 'background-color 0.2s',
+  },
   main: {
     flex: 1,
     padding: '20px',
     overflow: 'auto',
+  },
+  mainGrid: {
+    display: 'grid',
+    gridTemplateColumns: '1fr 350px',
+    gap: '20px',
+    height: '100%',
+  },
+  leftPanel: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '20px',
+    minWidth: 0,
+  },
+  rightPanel: {
+    minWidth: 0,
   },
   form: {
     display: 'flex',

@@ -130,9 +130,14 @@ export class IntentParser {
     const params: Record<string, unknown> = {};
 
     // 提取平台参数（微信、抖音等）
-    const platformMatch = input.match(/(微信 | 抖音 | 小红书|Google)/i);
-    if (platformMatch) {
-      params.platform = platformMatch[1];
+    if (input.includes('微信')) {
+      params.platform = '微信';
+    } else if (input.includes('抖音')) {
+      params.platform = '抖音';
+    } else if (input.includes('小红书')) {
+      params.platform = '小红书';
+    } else if (input.includes('Google')) {
+      params.platform = 'Google';
     }
 
     // 提取主题参数

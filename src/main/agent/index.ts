@@ -20,4 +20,6 @@ export * from './SubAgent';
 export * from './MainAgent';
 export * from './ContentAgent';
 export * from './AnalyticsAgent';
+export * from './campaign';
+export * from './lead';
 export type { ISubAgent } from './SubAgentRegistry';

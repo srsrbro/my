@@ -15,7 +15,7 @@
 
 import { app, BrowserWindow, ipcMain, IpcMainInvokeEvent } from 'electron';
 import * as path from 'path';
-import { MainAgent, ContentAgent, AnalyticsAgent } from './agent';
+import { MainAgent, ContentAgent, AnalyticsAgent, CampaignAgent, LeadAgent } from './agent';
 import { ApprovalService } from './approval';
 import { PromptInjectionDetector } from './security';
 import { logger, IPCChannel, DetectionResult } from '../shared';
@@ -62,6 +62,8 @@ const injectionDetector = new PromptInjectionDetector();
 function initializeAgents(): void {
   mainAgent.registerSubAgent('content' as any, new ContentAgent());
   mainAgent.registerSubAgent('analytics' as any, new AnalyticsAgent());
+  mainAgent.registerSubAgent('campaign' as any, new CampaignAgent());
+  mainAgent.registerSubAgent('lead' as any, new LeadAgent());
   logger.info('Main', 'Agents initialized');
 }
 
@@ -127,6 +129,40 @@ function initializeIPC(): void {
       success: true,
       data: pending,
     };
+  });
+
+  // 获取线索列表
+  ipcMain.handle('lead:list', async () => {
+    try {
+      const leads = await mainAgent.execute('列出所有线索');
+      return {
+        success: true,
+        data: leads,
+      };
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err);
+      return {
+        success: false,
+        error,
+      };
+    }
+  });
+
+  // 获取活动列表
+  ipcMain.handle('campaign:list', async () => {
+    try {
+      const campaigns = await mainAgent.execute('列出所有营销活动');
+      return {
+        success: true,
+        data: campaigns,
+      };
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err);
+      return {
+        success: false,
+        error,
+      };
+    }
   });
 
   logger.info('IPC', 'IPC handlers initialized');

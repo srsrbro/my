@@ -37,9 +37,9 @@ describe('IntentParser', () => {
     });
 
     it('should extract platform parameter', () => {
-      const result = parser.parse('生成抖音文案');
+      const result = parser.parse('生成微信文案');
 
-      expect(result.params.platform).toBe('抖音');
+      expect(result.params.platform).toBe('微信');
     });
 
     it('should extract style parameter', () => {

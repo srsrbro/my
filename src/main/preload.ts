@@ -55,4 +55,16 @@ contextBridge.exposeInMainWorld('electron', {
   removeApprovalListener: () => {
     ipcRenderer.removeAllListeners('approval:update');
   },
+
+  /**
+   * 获取线索列表
+   */
+  getLeads: () =>
+    ipcRenderer.invoke('lead:list'),
+
+  /**
+   * 获取活动列表
+   */
+  getCampaigns: () =>
+    ipcRenderer.invoke('campaign:list'),
 });

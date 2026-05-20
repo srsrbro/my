@@ -14,7 +14,12 @@
     "test:integration": "vitest run --dir src/__tests__/integration",
     "test:e2e": "playwright test",
     "lint": "eslint src --ext .ts",
-    "lint:fix": "eslint src --ext .ts --fix"
+    "lint:fix": "eslint src --ext .ts --fix",
+    "package": "electron-builder --dir",
+    "release": "electron-builder",
+    "release:win": "electron-builder --win",
+    "release:mac": "electron-builder --mac",
+    "release:linux": "electron-builder --linux"
   },
   "keywords": [
     "electron",
@@ -24,12 +29,39 @@
   ],
   "author": "BoostClaw",
   "license": "MIT",
+  "build": {
+    "appId": "com.boostclaw.agent",
+    "productName": "BoostClaw AI Agent",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "sign": "./scripts/sign-win.ps1"
+    },
+    "mac": {
+      "target": "dmg",
+      "identity": "BoostClaw"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
   "devDependencies": {
     "@types/node": "^25.9.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@types/uuid": "^9.0.0",
+    "@types/ws": "^8.5.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
     "electron": "^42.1.0",
+    "electron-builder": "^24.0.0",
+    "eslint": "^8.57.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.6"
   },
