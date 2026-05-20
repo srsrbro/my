@@ -4,8 +4,8 @@
 > 
 > **面试作品集项目** - 面向 AI 应用开发工程师岗位（16-25K 杭州）
 
-[![Build Status](https://github.com/yourusername/boostclaw-agent/workflows/CI/badge.svg)](https://github.com/yourusername/boostclaw-agent/actions)
-[![Test Coverage](https://img.shields.io/badge/tests-148%20passed-success)](https://github.com/yourusername/boostclaw-agent/actions)
+[![Build Status](https://github.com/srsrbro/boostclaw-agent/workflows/CI/badge.svg)](https://github.com/srsrbro/boostclaw-agent/actions)
+[![Test Coverage](https://img.shields.io/badge/tests-148%20passed-success)](https://github.com/srsrbro/boostclaw-agent/actions)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ---
@@ -341,5 +341,6 @@ MIT License
 
 ## 📬 联系方式
 
-- **GitHub**: [@yourusername](https://github.com/yourusername)
+- **GitHub**: [@srsrbro](https://github.com/srsrbro)
+- **仓库**: https://github.com/srsrbro/boostclaw-agent
 - **邮箱**: your.email@example.com
